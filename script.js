@@ -1,0 +1,5 @@
+let ac,an,timer,on;const c=v.getContext('2d'),btns=document.querySelectorAll('[data-bpm]');
+function hit(f,end,len,type,vol){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(an);o.start(t);o.stop(t+len)}
+btns.forEach(b=>b.onclick=()=>{if(!ac){ac=new AudioContext();an=ac.createAnalyser();an.fftSize=128;an.connect(ac.destination);draw()}ac.resume();clearInterval(timer);const was=on===b;btns.forEach(x=>x.textContent='Play');on=null;if(was)return;on=b;b.textContent='Stop';let i=0;timer=setInterval(()=>{if(i%2==0)hit(150,40,.25,'sine',.8);else hit(6000,4000,.05,'square',.08);if(i%4==3)hit(110,55,.2,'sawtooth',.25);i++},30000/b.dataset.bpm)});
+function draw(){requestAnimationFrame(draw);const d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);c.clearRect(0,0,860,200);c.fillStyle='#c6ff2e';d.forEach((n,i)=>c.fillRect(i*13.5,200-n*.75-3,10,n*.75+3))}
+c.fillStyle='#c6ff2e';for(let i=0;i<64;i++)c.fillRect(i*13.5,197,10,3);
