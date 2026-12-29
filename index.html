@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VOLTA</title><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Sora&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}section,header{max-width:860px;margin:auto;padding:3.5rem 1.2rem}nav{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;padding:1rem}nav a{color:inherit}h2{margin-bottom:1rem;font-size:2rem}li{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 0;border-bottom:1px solid}ul{list-style:none;padding:0}button,input,select{font:inherit;padding:.7rem 1.1rem;margin:.3rem 0}button{cursor:pointer}footer{text-align:center;padding:2rem}
+body{background:#08070d;color:#e8eaf2;font-family:Sora,sans-serif}h1,h2{font-family:Unbounded,sans-serif}h1{font-size:clamp(3.5rem,17vw,9rem);background:linear-gradient(#fff,#8d93a8 45%,#fff 55%,#6a5cff);-webkit-background-clip:text;color:transparent}header{text-align:center}canvas{width:100%;height:200px;display:block}button{background:#c6ff2e;border:0;border-radius:99px;font-weight:700}</style></head><body>
+<nav><a href="#mixes">Mixes</a><a href="#dates">Club dates</a></nav>
+<header><h1>VOLTA</h1><p>Late-night techno and electro from the basement up.</p><canvas id="v" width="860" height="200"></canvas></header>
+<section id="mixes"><h2>Mixes</h2><ul>
+<li>Basement Static, 124 BPM <button data-bpm="124">Play</button></li>
+<li>Chrome Hearts, 132 BPM <button data-bpm="132">Play</button></li>
+<li>Last Train Home, 110 BPM <button data-bpm="110">Play</button></li></ul></section>
+<section id="dates"><h2>Club dates</h2><ul><li><b>16 Jan</b>Warehouse 9, Bristol</li><li><b>6 Feb</b>The Undercroft, Leeds</li><li><b>27 Feb</b>Signal Rooms, Glasgow</li></ul></section>
+<footer>VOLTA is a fictional artist.</footer>
+<script>
+let ac,an,timer,on;const c=v.getContext('2d'),btns=document.querySelectorAll('[data-bpm]');
+function hit(f,end,len,type,vol){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(an);o.start(t);o.stop(t+len)}
+btns.forEach(b=>b.onclick=()=>{if(!ac){ac=new AudioContext();an=ac.createAnalyser();an.fftSize=128;an.connect(ac.destination);draw()}ac.resume();clearInterval(timer);const was=on===b;btns.forEach(x=>x.textContent='Play');on=null;if(was)return;on=b;b.textContent='Stop';let i=0;timer=setInterval(()=>{if(i%2==0)hit(150,40,.25,'sine',.8);else hit(6000,4000,.05,'square',.08);if(i%4==3)hit(110,55,.2,'sawtooth',.25);i++},30000/b.dataset.bpm)});
+function draw(){requestAnimationFrame(draw);const d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);c.clearRect(0,0,860,200);c.fillStyle='#c6ff2e';d.forEach((n,i)=>c.fillRect(i*13.5,200-n*.75-3,10,n*.75+3))}
+c.fillStyle='#c6ff2e';for(let i=0;i<64;i++)c.fillRect(i*13.5,197,10,3);
+</script></body></html>
